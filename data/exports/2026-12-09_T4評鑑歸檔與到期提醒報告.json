@@ -1,0 +1,62 @@
+{
+  "classifiedDocs": [
+    {
+      "docId": "DOC_01",
+      "title": "Case_A01 三個月身心社會複評與照顧計畫",
+      "suggestedIndicator": "B2",
+      "indicatorTitle": "個案服務計畫與定期評估",
+      "suggestedFolder": "評鑑佐證資料/B 專業照護品質/B2",
+      "reviewStatus": "DRAFT（AI 歸檔建議，須由業務負責人/社工確認）"
+    },
+    {
+      "docId": "DOC_02",
+      "title": "12月團體活動紀錄與教案",
+      "suggestedIndicator": "B5/B7",
+      "indicatorTitle": "團體活動與生活自立促進",
+      "suggestedFolder": "評鑑佐證資料/B 專業照護品質/B5_B7",
+      "reviewStatus": "DRAFT（AI 歸檔建議，須由業務負責人/社工確認）"
+    },
+    {
+      "docId": "DOC_03",
+      "title": "長輩肖像權同意書簽署清冊",
+      "suggestedIndicator": "D1/D5",
+      "indicatorTitle": "資料管理、隱私與肖像權同意",
+      "suggestedFolder": "評鑑佐證資料/D 個案權益保障/D1_D5",
+      "reviewStatus": "DRAFT（AI 歸檔建議，須由業務負責人/社工確認）"
+    }
+  ],
+  "deadlines": [
+    {
+      "caseId": "Case_A01",
+      "assessmentType": "三個月定期複評",
+      "lastAssessedAt": "2026-09-18",
+      "nextDueDate": "2026-12-17",
+      "daysLeft": 8,
+      "status": "即將到期（剩 8 天）"
+    },
+    {
+      "caseId": "Case_A02",
+      "assessmentType": "三個月定期複評",
+      "lastAssessedAt": "2026-08-25",
+      "nextDueDate": "2026-11-23",
+      "daysLeft": -16,
+      "status": "已逾期 16 天"
+    },
+    {
+      "caseId": "Case_B05",
+      "assessmentType": "半年照顧計畫檢討",
+      "lastAssessedAt": "2026-10-01",
+      "nextDueDate": "2027-03-30",
+      "daysLeft": 111,
+      "status": "正常"
+    }
+  ],
+  "carePlan": {
+    "caseId": "Case_A01",
+    "indicator": "B2 個案服務計畫",
+    "adlTrend": "65 → 70（進步 5 分）",
+    "goalDraft": "維持並促進 Case_A01 於「下肢肌力與餐前飲水自主性」之自主參與能力，結合家庭支持（家屬每週六固定電話關心並鼓勵參與活動）提升生活品質。",
+    "interventionDraft": "1. 每日安排分級復能或團體活動至少 1 次。\n2. 定期追蹤量測與飲水/如廁紀錄，若有變化即時調整措施。",
+    "reviewStatus": "DRAFT（須由社工/護理師審閱確認後方可入檔）"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "name": "ltc-t4-eval-kb-reminder",
+  "version": "1.0.0",
+  "description": "T4 照顧計畫草擬、評鑑指標知識庫歸檔與評估到期提醒系統",
+  "type": "module",
+  "scripts": {
+    "demo": "node scripts/runDemo.js"
+  }
+}

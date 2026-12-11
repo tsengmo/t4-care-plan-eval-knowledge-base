@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>T4 照顧計畫草擬與評鑑指標知識庫（瀏覽器版）</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: "Microsoft JhengHei", "PingFang TC", sans-serif; max-width: 900px; margin: 0 auto; padding: 24px 16px 64px; line-height: 1.7; color: #1f2937; background: #f8fafc; }
+  h1 { color: #1f4e78; font-size: 1.5rem; }
+  h2 { color: #1f4e78; border-bottom: 2px solid #dbeafe; padding-bottom: 4px; font-size: 1.2rem; }
+  h3 { color: #2e7d32; font-size: 1.05rem; }
+  .note { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px; padding: 12px 16px; }
+  .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 16px 0; }
+  label { display: block; margin-top: 10px; font-weight: bold; font-size: 0.95rem; }
+  input, textarea, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  button { background: #1f4e78; color: #fff; border: none; border-radius: 6px; padding: 10px 18px; margin-top: 14px; cursor: pointer; font: inherit; }
+  button.secondary { background: #2e7d32; }
+  button.ghost { background: #64748b; }
+  button:hover { opacity: 0.9; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 14px; border-radius: 8px; overflow-x: auto; white-space: pre-wrap; word-break: break-word; font-size: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; vertical-align: top; }
+  th { background: #eff6ff; }
+  .overdue { color: #b91c1c; font-weight: bold; }
+  .soon { color: #b45309; font-weight: bold; }
+  .ok { color: #15803d; }
+  .tag { display: inline-block; background: #dbeafe; color: #1e40af; border-radius: 4px; padding: 0 6px; margin: 2px; font-size: 0.85rem; }
+  .muted { color: #64748b; font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<h1>T4 照顧計畫草擬與評鑑指標知識庫</h1>
+<p>對應痛點 8（照顧計畫）、痛點 9（評鑑歸檔重組）、痛點 10（定期評估到期）。本頁為瀏覽器版，核心邏輯與 <code>src/evalAdvisor.js</code> 一致，資料直接內嵌於頁面中，不需安裝 Node.js、不需連網，可離線使用。</p>
+<p class="note">⚠️ 所有產出皆為 <strong>DRAFT 草稿</strong>：歸檔建議須由業務負責人／社工確認，照顧計畫草稿須由社工／護理師審閱確認後方可入檔。請勿輸入真實姓名或可識別個資，範例皆使用去識別化代號（如 Case_A01）。</p>
+
+<h2>評鑑指標知識庫</h2>
+<div class="card">
+  <table id="kbTable">
+    <thead><tr><th>指標</th><th>類別</th><th>標題</th><th>關鍵字</th><th>應備文件</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<h2>一、文件歸檔分類</h2>
+<div class="card">
+  <p class="muted">依文件標題與摘要比對指標關鍵字，命中數最高者為建議指標，並給出建議歸檔資料夾。</p>
+  <div class="row">
+    <div><label for="docId">文件編號</label><input id="docId" value="DOC_01"></div>
+    <div><label for="docTitle">文件標題</label><input id="docTitle" value="Case_A01 三個月身心社會複評與照顧計畫"></div>
+  </div>
+  <label for="docSummary">摘要</label>
+  <input id="docSummary" value="包含家庭支持與生活目標">
+  <button id="btnClassify">分類並建議歸檔位置</button>
+  <div id="classifyOut"></div>
+</div>
+
+<h2>二、評估到期提醒（提前 30 天預警）</h2>
+<div class="card">
+  <p class="muted">到期日＝上次評估日＋評估週期（預設 90 天）。先把個案加入清單，再按「檢查到期狀態」。</p>
+  <div class="row">
+    <div><label for="caseId">個案編號</label><input id="caseId" value="Case_A01"></div>
+    <div><label for="assessType">評估類型</label><input id="assessType" value="三個月定期複評"></div>
+  </div>
+  <div class="row">
+    <div><label for="lastAssessed">上次評估日</label><input id="lastAssessed" type="date" value="2026-09-18"></div>
+    <div><label for="cycleDays">評估週期（天）</label><input id="cycleDays" type="number" value="90" min="1"></div>
+  </div>
+  <div class="row">
+    <div><label for="refDate">基準日</label><input id="refDate" type="date" value="2026-12-09"></div>
+    <div></div>
+  </div>
+  <button id="btnAddCase" class="secondary">加入清單</button>
+  <button id="btnLoadDemoCases" class="ghost">載入示範個案</button>
+  <button id="btnCheck">檢查到期狀態</button>
+  <h3>待檢查個案清單</h3>
+  <div id="caseList"><p class="muted">尚未加入個案。</p></div>
+  <div id="deadlineOut"></div>
+</div>
+
+<h2>三、照顧計畫草稿（B2 核心指標）</h2>
+<div class="card">
+  <p class="muted">依 ADL 評估分數變化，產出個別化照顧計畫的目標與介入措施草稿。</p>
+  <div class="row">
+    <div><label for="planCaseId">個案編號</label><input id="planCaseId" value="Case_A01"></div>
+    <div><label for="focusArea">關注領域</label><input id="focusArea" value="下肢肌力與餐前飲水自主性"></div>
+  </div>
+  <div class="row">
+    <div><label for="adlPrev">ADL 分數（前次）</label><input id="adlPrev" type="number" value="65"></div>
+    <div><label for="adlNow">ADL 分數（本次）</label><input id="adlNow" type="number" value="70"></div>
+  </div>
+  <label for="familyNote">家庭支持說明</label>
+  <input id="familyNote" value="家屬每週六固定電話關心並鼓勵參與活動">
+  <button id="btnDraft">產出照顧計畫草稿</button>
+  <div id="planOut"></div>
+</div>
+
+<h2>四、一鍵執行示範</h2>
+<div class="card">
+  <p class="muted">以與 <code>scripts/runDemo.js</code> 相同的範例資料執行三項功能，結果與 <code>data/exports/2026-12-09_T4評鑑歸檔與到期提醒報告.json</code> 一致。</p>
+  <button id="btnDemo">執行示範資料</button>
+  <button id="btnDownload" class="secondary" disabled>下載 JSON 報告</button>
+  <div id="demoOut"></div>
+</div>
+
+<p class="muted">技術：純 HTML + CSS + JavaScript，零相依套件、無外部資源。Node.js 版請見 README.md，執行 <code>node scripts/runDemo.js</code>。</p>
+
+<script>
+'use strict';
+/* ===== 內嵌資料：data/eval_indicators.json（與原始檔案內容一致）===== */
+const INDICATORS = [
+  {
+    "code": "B2",
+    "category": "B 專業照護品質",
+    "title": "個案服務計畫與定期評估",
+    "keywords": ["照顧計畫", "初評", "複評", "72小時", "身心評估", "目標", "家庭支持"],
+    "requiredDocs": ["入托/入住72小時初評表", "三個月/半年複評紀錄", "個別化照顧計畫書"]
+  },
+  {
+    "code": "B5/B7",
+    "category": "B 專業照護品質",
+    "title": "團體活動與生活自立促進",
+    "keywords": ["活動紀錄", "團體活動", "教案", "參與度", "自立"],
+    "requiredDocs": ["活動簽到與紀錄表", "分級教案", "成效觀察摘要"]
+  },
+  {
+    "code": "B8/B9",
+    "category": "B 專業照護品質",
+    "title": "生命徵象監測與感染管制",
+    "keywords": ["血壓", "體溫", "生命徵象", "發燒", "複測", "感控"],
+    "requiredDocs": ["每日生理量測紀錄", "異常複測追蹤表", "感控清消紀錄"]
+  },
+  {
+    "code": "B17/B24",
+    "category": "B 專業照護品質",
+    "title": "體重監測、營養與輔具運用",
+    "keywords": ["體重", "飲水", "營養", "輔具", "移位"],
+    "requiredDocs": ["每月體重追蹤表", "飲水量紀錄", "輔具安全檢核表"]
+  },
+  {
+    "code": "D1/D5",
+    "category": "D 個案權益保障",
+    "title": "資料管理、隱私與肖像權同意",
+    "keywords": ["肖像權", "同意書", "去識別化", "隱私", "資料管理"],
+    "requiredDocs": ["肖像權同意書清冊", "資料保護與去識別化規範"]
+  }
+];
+
+/* ===== 內嵌資料：data/exports/2026-12-09_T4評鑑歸檔與到期提醒報告.json（示範執行結果，供對照）===== */
+const DEMO_EXPORT = {
+  "classifiedDocs": [
+    { "docId": "DOC_01", "title": "Case_A01 三個月身心社會複評與照顧計畫", "suggestedIndicator": "B2", "indicatorTitle": "個案服務計畫與定期評估", "suggestedFolder": "評鑑佐證資料/B 專業照護品質/B2", "reviewStatus": "DRAFT（AI 歸檔建議，須由業務負責人/社工確認）" },
+    { "docId": "DOC_02", "title": "12月團體活動紀錄與教案", "suggestedIndicator": "B5/B7", "indicatorTitle": "團體活動與生活自立促進", "suggestedFolder": "評鑑佐證資料/B 專業照護品質/B5_B7", "reviewStatus": "DRAFT（AI 歸檔建議，須由業務負責人/社工確認）" },
+    { "docId": "DOC_03", "title": "長輩肖像權同意書簽署清冊", "suggestedIndicator": "D1/D5", "indicatorTitle": "資料管理、隱私與肖像權同意", "suggestedFolder": "評鑑佐證資料/D 個案權益保障/D1_D5", "reviewStatus": "DRAFT（AI 歸檔建議，須由業務負責人/社工確認）" }
+  ],
+  "deadlines": [
+    { "caseId": "Case_A01", "assessmentType": "三個月定期複評", "lastAssessedAt": "2026-09-18", "nextDueDate": "2026-12-17", "daysLeft": 8, "status": "即將到期（剩 8 天）" },
+    { "caseId": "Case_A02", "assessmentType": "三個月定期複評", "lastAssessedAt": "2026-08-25", "nextDueDate": "2026-11-23", "daysLeft": -16, "status": "已逾期 16 天" },
+    { "caseId": "Case_B05", "assessmentType": "半年照顧計畫檢討", "lastAssessedAt": "2026-10-01", "nextDueDate": "2027-03-30", "daysLeft": 111, "status": "正常" }
+  ],
+  "carePlan": {
+    "caseId": "Case_A01",
+    "indicator": "B2 個案服務計畫",
+    "adlTrend": "65 → 70（進步 5 分）",
+    "goalDraft": "維持並促進 Case_A01 於「下肢肌力與餐前飲水自主性」之自主參與能力，結合家庭支持（家屬每週六固定電話關心並鼓勵參與活動）提升生活品質。",
+    "interventionDraft": "1. 每日安排分級復能或團體活動至少 1 次。\n2. 定期追蹤量測與飲水/如廁紀錄，若有變化即時調整措施。",
+    "reviewStatus": "DRAFT（須由社工/護理師審閱確認後方可入檔）"
+  }
+};
+
+/* ===== 核心邏輯：由 src/evalAdvisor.js 改寫，Node-only API（fs/path）改為瀏覽器內嵌資料 ===== */
+function loadIndicators() {
+  return INDICATORS;
+}
+
+/**
+ * 依文件標題與摘要自動比對評鑑指標與建議歸檔資料夾
+ */
+function classifyDocumentToIndicator(doc) {
+  const indicators = loadIndicators();
+  const hay = doc.title + ' ' + (doc.summary || '');
+  const matches = [];
+
+  for (const ind of indicators) {
+    const hitCount = ind.keywords.filter(function (k) { return hay.includes(k); }).length;
+    if (hitCount > 0) {
+      matches.push({ code: ind.code, title: ind.title, category: ind.category, hitCount: hitCount });
+    }
+  }
+  matches.sort(function (a, b) { return b.hitCount - a.hitCount; });
+  const best = matches[0] || { code: '未分類', title: '待人工確認指標', category: '待確認' };
+
+  return {
+    docId: doc.docId,
+    title: doc.title,
+    suggestedIndicator: best.code,
+    indicatorTitle: best.title,
+    suggestedFolder: '評鑑佐證資料/' + best.category + '/' + best.code.replace('/', '_'),
+    reviewStatus: 'DRAFT（AI 歸檔建議，須由業務負責人/社工確認）'
+  };
+}
+
+/**
+ * 計算個案評估到期清單（提前 30 天預警）
+ */
+function checkAssessmentDeadlines(cases, refDateStr) {
+  if (refDateStr === undefined) refDateStr = '2026-12-09';
+  const refTime = new Date(refDateStr).getTime();
+  const DAY_MS = 24 * 60 * 60 * 1000;
+
+  return cases.map(function (c) {
+    const nextDue = new Date(c.lastAssessedAt);
+    nextDue.setDate(nextDue.getDate() + (c.cycleDays || 90));
+    const daysLeft = Math.ceil((nextDue.getTime() - refTime) / DAY_MS);
+
+    let status = '正常';
+    if (daysLeft < 0) status = '已逾期 ' + Math.abs(daysLeft) + ' 天';
+    else if (daysLeft <= 30) status = '即將到期（剩 ' + daysLeft + ' 天）';
+
+    return {
+      caseId: c.caseId,
+      assessmentType: c.assessmentType,
+      lastAssessedAt: c.lastAssessedAt,
+      nextDueDate: nextDue.toISOString().slice(0, 10),
+      daysLeft: daysLeft,
+      status: status
+    };
+  });
+}
+
+/**
+ * 依評估變化產出個別化照顧計畫草稿（B2 核心指標）
+ */
+function draftCarePlan(input) {
+  const caseId = input.caseId;
+  const adlScorePrev = input.adlScorePrev;
+  const adlScoreNow = input.adlScoreNow;
+  const focusArea = input.focusArea;
+  const familySupportNote = input.familySupportNote;
+  const diff = adlScoreNow - adlScorePrev;
+  const trend = diff > 0 ? '進步 ' + diff + ' 分' : diff < 0 ? '下降 ' + Math.abs(diff) + ' 分' : '維持穩定基準';
+
+  return {
+    caseId: caseId,
+    indicator: 'B2 個案服務計畫',
+    adlTrend: adlScorePrev + ' → ' + adlScoreNow + '（' + trend + '）',
+    goalDraft: '維持並促進 ' + caseId + ' 於「' + focusArea + '」之自主參與能力，結合家庭支持（' + familySupportNote + '）提升生活品質。',
+    interventionDraft: '1. 每日安排分級復能或團體活動至少 1 次。\n2. 定期追蹤量測與飲水/如廁紀錄，若有變化即時調整措施。',
+    reviewStatus: 'DRAFT（須由社工/護理師審閱確認後方可入檔）'
+  };
+}
+
+/* ===== UI：知識庫表格 ===== */
+(function renderKb() {
+  const tbody = document.querySelector('#kbTable tbody');
+  tbody.innerHTML = INDICATORS.map(function (ind) {
+    return '<tr><td><strong>' + ind.code + '</strong></td><td>' + ind.category + '</td><td>' + ind.title + '</td><td>' +
+      ind.keywords.map(function (k) { return '<span class="tag">' + k + '</span>'; }).join('') +
+      '</td><td>' + ind.requiredDocs.join('、') + '</td></tr>';
+  }).join('');
+})();
+
+function showJson(el, obj) {
+  el.innerHTML = '<h3>結果</h3><pre>' + JSON.stringify(obj, null, 2)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>';
+}
+
+/* ===== UI：一、文件歸檔分類 ===== */
+document.getElementById('btnClassify').addEventListener('click', function () {
+  const result = classifyDocumentToIndicator({
+    docId: document.getElementById('docId').value.trim(),
+    title: document.getElementById('docTitle').value.trim(),
+    summary: document.getElementById('docSummary').value.trim()
+  });
+  showJson(document.getElementById('classifyOut'), result);
+});
+
+/* ===== UI：二、評估到期提醒 ===== */
+const caseQueue = [];
+const DEMO_CASES = [
+  { caseId: 'Case_A01', assessmentType: '三個月定期複評', lastAssessedAt: '2026-09-18', cycleDays: 90 },
+  { caseId: 'Case_A02', assessmentType: '三個月定期複評', lastAssessedAt: '2026-08-25', cycleDays: 90 },
+  { caseId: 'Case_B05', assessmentType: '半年照顧計畫檢討', lastAssessedAt: '2026-10-01', cycleDays: 180 }
+];
+
+function renderCaseList() {
+  const el = document.getElementById('caseList');
+  if (caseQueue.length === 0) { el.innerHTML = '<p class="muted">尚未加入個案。</p>'; return; }
+  el.innerHTML = '<table><thead><tr><th>個案編號</th><th>評估類型</th><th>上次評估日</th><th>週期（天）</th></tr></thead><tbody>' +
+    caseQueue.map(function (c) {
+      return '<tr><td>' + c.caseId + '</td><td>' + c.assessmentType + '</td><td>' + c.lastAssessedAt + '</td><td>' + c.cycleDays + '</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+
+document.getElementById('btnAddCase').addEventListener('click', function () {
+  const last = document.getElementById('lastAssessed').value;
+  if (!last) { alert('請先選擇上次評估日。'); return; }
+  caseQueue.push({
+    caseId: document.getElementById('caseId').value.trim() || '未命名',
+    assessmentType: document.getElementById('assessType').value.trim(),
+    lastAssessedAt: last,
+    cycleDays: parseInt(document.getElementById('cycleDays').value, 10) || 90
+  });
+  renderCaseList();
+});
+
+document.getElementById('btnLoadDemoCases').addEventListener('click', function () {
+  caseQueue.length = 0;
+  DEMO_CASES.forEach(function (c) { caseQueue.push(Object.assign({}, c)); });
+  renderCaseList();
+});
+
+document.getElementById('btnCheck').addEventListener('click', function () {
+  if (caseQueue.length === 0) { alert('請先加入個案或載入示範個案。'); return; }
+  const refDate = document.getElementById('refDate').value || '2026-12-09';
+  const results = checkAssessmentDeadlines(caseQueue, refDate);
+  const out = document.getElementById('deadlineOut');
+  out.innerHTML = '<h3>結果</h3><table><thead><tr><th>個案</th><th>評估類型</th><th>上次評估</th><th>到期日</th><th>剩餘天數</th><th>狀態</th></tr></thead><tbody>' +
+    results.map(function (r) {
+      const cls = r.daysLeft < 0 ? 'overdue' : r.daysLeft <= 30 ? 'soon' : 'ok';
+      return '<tr><td>' + r.caseId + '</td><td>' + r.assessmentType + '</td><td>' + r.lastAssessedAt + '</td><td>' + r.nextDueDate + '</td><td>' + r.daysLeft + '</td><td class="' + cls + '">' + r.status + '</td></tr>';
+    }).join('') + '</tbody></table><pre>' +
+    JSON.stringify(results, null, 2).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</pre>';
+});
+
+/* ===== UI：三、照顧計畫草稿 ===== */
+document.getElementById('btnDraft').addEventListener('click', function () {
+  const result = draftCarePlan({
+    caseId: document.getElementById('planCaseId').value.trim(),
+    adlScorePrev: parseInt(document.getElementById('adlPrev').value, 10),
+    adlScoreNow: parseInt(document.getElementById('adlNow').value, 10),
+    focusArea: document.getElementById('focusArea').value.trim(),
+    familySupportNote: document.getElementById('familyNote').value.trim()
+  });
+  showJson(document.getElementById('planOut'), result);
+});
+
+/* ===== UI：四、一鍵執行示範（與 scripts/runDemo.js 相同範例資料） ===== */
+let lastDemoResult = null;
+document.getElementById('btnDemo').addEventListener('click', function () {
+  const docs = [
+    { docId: 'DOC_01', title: 'Case_A01 三個月身心社會複評與照顧計畫', summary: '包含家庭支持與生活目標' },
+    { docId: 'DOC_02', title: '12月團體活動紀錄與教案', summary: '長輩參與度觀察與活動紀錄' },
+    { docId: 'DOC_03', title: '長輩肖像權同意書簽署清冊', summary: '去識別化資料管理與隱私同意' }
+  ];
+  const classifiedDocs = docs.map(classifyDocumentToIndicator);
+  const deadlines = checkAssessmentDeadlines(DEMO_CASES, '2026-12-09');
+  const carePlan = draftCarePlan({
+    caseId: 'Case_A01',
+    adlScorePrev: 65,
+    adlScoreNow: 70,
+    focusArea: '下肢肌力與餐前飲水自主性',
+    familySupportNote: '家屬每週六固定電話關心並鼓勵參與活動'
+  });
+  lastDemoResult = { classifiedDocs: classifiedDocs, deadlines: deadlines, carePlan: carePlan };
+  showJson(document.getElementById('demoOut'), lastDemoResult);
+  document.getElementById('btnDownload').disabled = false;
+});
+
+document.getElementById('btnDownload').addEventListener('click', function () {
+  if (!lastDemoResult) return;
+  const blob = new Blob([JSON.stringify(lastDemoResult, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '2026-12-09_T4評鑑歸檔與到期提醒報告.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+});
+</script>
+</body>
+</html>
