@@ -122,6 +122,14 @@ body{margin:0!important;font-family:"Noto Sans TC","PingFang TC","Microsoft Jhen
   .app-main .badge{font-size:22px}
 }
 </style>
+<style>/* desktop-v2: table/section cards span full width */
+@media (min-width:1024px){
+  .app-main>.card:has(table),.app-main>.panel:has(table),
+  .app-main>h2+.card,.app-main>h2+.panel{grid-column:1/-1}
+  .app-main:has(>.card table)>.card,.app-main:has(>.panel table)>.panel{grid-column:1/-1}
+}
+.app-main .card:has(table),.app-main .panel:has(table){overflow-x:auto}
+</style>
 </head>
 <body>
 <header class="app-header"><div class="app-icon" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M24 10C20 6 13 5 7 7v30c6-2 13-1 17 3 4-4 11-5 17-3V7c-6-2-13-1-17 3z"/><path d="M24 10v30"/><path d="M12 14c4-1 8-1 9 1M12 20c4-1 8-1 9 1"/></svg></div><div class="app-titles"><div class="app-name">T4 照顧計畫草擬與評鑑指標知識庫</div><div class="app-sub">115 智慧雨林人才培育計畫 · T4</div></div><span class="app-badge">瀏覽器版 · 離線可用</span></header>
