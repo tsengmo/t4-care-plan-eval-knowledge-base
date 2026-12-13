@@ -11,7 +11,7 @@
 | `package.json` | 專案定義（`ltc-t4-eval-kb-reminder` v1.0.0，ES Module，無任何相依套件），提供 `npm run demo` |
 | `data/eval_indicators.json` | 評鑑指標知識庫：5 項指標（B2、B5/B7、B8/B9、B17/B24、D1/D5），每項含類別、標題、關鍵字與應備文件 |
 | `data/exports/2026-12-09_T4評鑑歸檔與到期提醒報告.json` | `runDemo.js` 的執行結果範例：3 筆文件歸檔建議、3 筆評估到期提醒、1 份照顧計畫草稿 |
-| `docs/程式及步驟.docx` | 方案說明文件：對應痛點、優先度、系統流程、倫理限制與執行步驟 |
+| `docs/程式及步驟.md` | 方案說明文件：對應痛點、優先度、系統流程、倫理限制與執行步驟 |
 | `index.html` | 瀏覽器版：不需安裝 Node.js，直接用瀏覽器開啟即可使用相同功能（核心邏輯與 `src/evalAdvisor.js` 一致，資料以 JS 物件內嵌） |
 
 ### 核心函式
