@@ -90,3 +90,8 @@ npm run demo
 - 所有自動產出皆為草稿（DRAFT），歸檔建議須由業務負責人／社工確認，照顧計畫草稿須由社工／護理師審閱確認後方可入檔。
 - 範例資料中的個案編號（如 Case_A01）皆為去識別化代號；實際使用時請勿輸入真實姓名或可識別個資。
 - 到期提醒以基準日提前 30 天預警；基準日預設為 2026-12-09，可依實際執行日期調整。
+
+## 展示與下載
+
+- 線上展示（GitHub Pages）：https://tsengmo.github.io/t4-care-plan-eval-knowledge-base/
+- 下載最新版（APK／EXE）：https://github.com/tsengmo/t4-care-plan-eval-knowledge-base/releases/latest
